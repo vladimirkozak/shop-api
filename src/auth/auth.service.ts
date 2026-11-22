@@ -40,11 +40,4 @@ export class AuthService {
     const accessToken = await this.jwt.signAsync({ sub: user.id });
     return { accessToken };
   }
-
-  async me(userId: string) {
-    const user = await this.prisma.user.findUnique({ where: { id: userId } });
-    if (!user) throw new UnauthorizedException();
-    return { id: user.id, email: user.email, createdAt: user.createdAt };
-  }
-
 }

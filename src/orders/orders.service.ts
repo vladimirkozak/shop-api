@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -42,7 +42,12 @@ export class OrdersService {
         include: { items: true },
       });
 
-      await tx.cartItem.deleteMany({ where: { userId } });
+      const { count } = await tx.cartItem.deleteMany({
+        where: { id: { in: cart.map((i) => i.id) } },
+        });
+        if (count !== cart.length) {
+        throw new ConflictException('Cart was changed, try again');
+    }
 
       return order;
     });

@@ -7,6 +7,7 @@ import { ProductsModule } from './products/products.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CartModule } from './cart/cart.module.js';
 import { OrdersModule } from './orders/orders.module.js';
+import { UsersModule } from './users/users.module.js';
 
 @Module({
   imports: [
@@ -15,7 +16,8 @@ import { OrdersModule } from './orders/orders.module.js';
     ProductsModule,
     AuthModule,
     CartModule,
-    OrdersModule
+    OrdersModule,
+    UsersModule
   ],
   controllers: [AppController],
   providers: [AppService],

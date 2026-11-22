@@ -17,10 +17,4 @@ export class AuthController {
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
   }
-
-  @UseGuards(JwtAuthGuard)
-  @Get('me')
-  me(@Req() req: { user: { sub: string } }) {
-    return this.authService.me(req.user.sub);
-  }
 }
