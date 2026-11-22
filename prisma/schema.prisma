@@ -31,6 +31,7 @@ model User {
   orders Order[]
   fullName  String?
   avatarUrl String?
+  refreshTokens RefreshToken[]
 }
 
 model CartItem {
@@ -61,4 +62,13 @@ model OrderItem {
   productName String
   unitPrice   Decimal @db.Decimal(10, 2)
   quantity    Int
+}
+
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 }
