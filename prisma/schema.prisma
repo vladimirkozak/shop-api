@@ -12,16 +12,6 @@ datasource db {
   provider = "postgresql"
 }
 
-model Product {
-  id          Int      @id @default(autoincrement())
-  name        String
-  description String?
-  price       Decimal  @db.Decimal(10, 2)
-  inStock     Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  cartItems CartItem[]
-}
-
 model User {
   id           String   @id @default(uuid())
   email        String   @unique
@@ -32,6 +22,33 @@ model User {
   fullName  String?
   avatarUrl String?
   refreshTokens RefreshToken[]
+  conversationsAsA Conversation[] @relation("ConversationUserA")
+  conversationsAsB Conversation[] @relation("ConversationUserB")
+  sentMessages     Message[]      @relation("MessageSender")
+}
+
+model Category {
+  id       Int        @id @default(autoincrement())
+  name     String
+  slug     String     @unique
+  parentId Int?
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryTree")
+  products Product[]
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  price       Decimal  @db.Decimal(10, 2)
+  inStock     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  cartItems CartItem[]
+  oldPrice Decimal? @db.Decimal(10, 2)
+  imageUrl String?
+  categoryId Int?
+  category   Category? @relation(fields: [categoryId], references: [id])
 }
 
 model CartItem {
@@ -71,4 +88,28 @@ model RefreshToken {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
   createdAt DateTime @default(now())
+}
+
+model Conversation {
+  id        Int       @id @default(autoincrement())
+  userAId   String
+  userBId   String
+  userA     User      @relation("ConversationUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB     User      @relation("ConversationUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  messages  Message[]
+  createdAt DateTime  @default(now())
+
+  @@unique([userAId, userBId])
+}
+
+model Message {
+  id             Int          @id @default(autoincrement())
+  conversationId Int
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  text           String
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, id])
 }
