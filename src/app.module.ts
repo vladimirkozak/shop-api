@@ -9,6 +9,7 @@ import { CartModule } from './cart/cart.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { UsersModule } from './users/users.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
+import { ConversationsModule } from './conversations/conversations.module.js';
 
 @Module({
   imports: [
@@ -19,7 +20,8 @@ import { CategoriesModule } from './categories/categories.module.js';
     CartModule,
     OrdersModule,
     UsersModule,
-    CategoriesModule
+    CategoriesModule,
+    ConversationsModule
   ],
   controllers: [AppController],
   providers: [AppService],
