@@ -5,7 +5,6 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 
-// какие поля собеседника отдаём наружу (без passwordHash)
 const peerSelect = {
   id: true,
   email: true,
@@ -17,7 +16,6 @@ const peerSelect = {
 export class ConversationsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // найти или создать диалог между мной и собеседником
   async findOrCreate(myId: string, otherId: string) {
     if (myId === otherId) {
       throw new BadRequestException('Cannot chat with yourself');
@@ -29,7 +27,6 @@ export class ConversationsService {
     });
     if (!other) throw new NotFoundException('User not found');
 
-    // сортировка пары: меньший id всегда в userAId
     const [userAId, userBId] = [myId, otherId].sort();
 
     const conversation = await this.prisma.conversation.upsert({
@@ -41,14 +38,13 @@ export class ConversationsService {
     return { id: conversation.id, peer: other };
   }
 
-  // список моих диалогов
   async list(myId: string) {
     const conversations = await this.prisma.conversation.findMany({
       where: { OR: [{ userAId: myId }, { userBId: myId }] },
       include: {
         userA: { select: peerSelect },
         userB: { select: peerSelect },
-        messages: { orderBy: { id: 'desc' }, take: 1 }, // последнее сообщение
+        messages: { orderBy: { id: 'desc' }, take: 1 },
       },
     });
 
@@ -62,7 +58,41 @@ export class ConversationsService {
       .sort((a, b) => {
         const ta = (a.lastMessage?.createdAt ?? a.createdAt).getTime();
         const tb = (b.lastMessage?.createdAt ?? b.createdAt).getTime();
-        return tb - ta; // свежие сверху
+        return tb - ta;
       });
+  }
+
+  // история сообщений диалога (только для участников)
+  async messages(
+    myId: string,
+    conversationId: number,
+    before: number | undefined,
+    limit: number,
+  ) {
+    const conversation = await this.prisma.conversation.findFirst({
+      where: {
+        id: conversationId,
+        OR: [{ userAId: myId }, { userBId: myId }],
+      },
+      select: { id: true },
+    });
+    // не участник и «нет такого диалога» выглядят одинаково
+    if (!conversation) throw new NotFoundException('Conversation not found');
+
+    return this.prisma.message.findMany({
+      where: {
+        conversationId,
+        ...(before && { id: { lt: before } }),
+      },
+      orderBy: { id: 'desc' }, // от новых к старым
+      take: limit,
+      select: {
+        id: true,
+        conversationId: true,
+        senderId: true,
+        text: true,
+        createdAt: true,
+      },
+    });
   }
 }
