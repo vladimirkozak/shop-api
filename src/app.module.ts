@@ -10,6 +10,7 @@ import { OrdersModule } from './orders/orders.module.js';
 import { UsersModule } from './users/users.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { ConversationsModule } from './conversations/conversations.module.js';
+import { RealtimeModule } from './realtime/realtime.module.js';
 
 @Module({
   imports: [
@@ -21,7 +22,8 @@ import { ConversationsModule } from './conversations/conversations.module.js';
     OrdersModule,
     UsersModule,
     CategoriesModule,
-    ConversationsModule
+    ConversationsModule,
+    RealtimeModule
   ],
   controllers: [AppController],
   providers: [AppService],
